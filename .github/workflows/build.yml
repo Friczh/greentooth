@@ -17,7 +17,7 @@ jobs:
           java-version: '11'
           distribution: 'temurin'
 
-      - name: Add Hidden API stubs for compilation
+      - name: Add full Hidden API stubs to classpath
         run: |
           cat << 'EOF' >> app/build.gradle
 
@@ -26,7 +26,16 @@ jobs:
           }
 
           dependencies {
-              compileOnly 'dev.rikka.hidden:stub:4.4.0'
+              compileOnly 'com.anggrayudi:android-hidden-api:35.0'
+          }
+
+          gradle.projectsEvaluated {
+              tasks.withType(JavaCompile) {
+                  def hiddenApiJar = configurations.compileClasspath.find { it.name.contains('android-hidden-api') }
+                  if (hiddenApiJar != null) {
+                      options.bootstrapClasspath = files(hiddenApiJar) + options.bootstrapClasspath
+                  }
+              }
           }
           EOF
 
