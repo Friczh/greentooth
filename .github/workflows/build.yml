@@ -17,6 +17,19 @@ jobs:
           java-version: '11'
           distribution: 'temurin'
 
+      - name: Add Hidden API stubs for compilation
+        run: |
+          cat << 'EOF' >> app/build.gradle
+
+          repositories {
+              mavenCentral()
+          }
+
+          dependencies {
+              compileOnly 'dev.rikka.hidden:stub:4.4.0'
+          }
+          EOF
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
