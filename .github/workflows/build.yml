@@ -25,16 +25,17 @@ jobs:
               mavenCentral()
           }
 
+          configurations {
+              hiddenApi
+          }
+
           dependencies {
-              compileOnly 'com.anggrayudi:android-hidden-api:35.0'
+              hiddenApi 'com.anggrayudi:android-hidden-api:35.0'
           }
 
           gradle.projectsEvaluated {
               tasks.withType(JavaCompile) {
-                  def hiddenApiJar = configurations.compileClasspath.find { it.name.contains('android-hidden-api') }
-                  if (hiddenApiJar != null) {
-                      options.bootstrapClasspath = files(hiddenApiJar) + options.bootstrapClasspath
-                  }
+                  options.bootstrapClasspath = files(configurations.hiddenApi.resolve()) + options.bootstrapClasspath
               }
           }
           EOF
